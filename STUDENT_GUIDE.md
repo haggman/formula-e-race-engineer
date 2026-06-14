@@ -6,6 +6,19 @@
 
 ## STEP 0 — do this FIRST, before the instructor starts talking
 
+**Solo or team?** Launching the lab gives you one shared project plus a set
+of sign-ins — an **admin account** and **User-1…User-5**, all with the same
+password and console URL.
+
+- **Solo:** log in with any account and do everything in this guide yourself.
+- **Team:** hand out User-1…User-5 to your teammates; the **team lead takes the
+  admin account**. Everyone logs into the **same project**. The lead runs STEP 0
+  once (below) — it builds the shared data plane (BigQuery, Firestore, Cloud Run)
+  the whole project uses. Teammates **don't** rerun the install (it's redundant,
+  and concurrent deploys can collide) — they set up their own Cloud Shell at
+  **Welcome back**, just below. See **Working as a team** at the end for how to
+  split the build itself.
+
 > **WHERE:** your lab project's Google Cloud console → Cloud Shell (the `>_`
 > icon, top right) → Open Terminal. Authorize if prompted.
 > **WHAT — paste all five lines:**
@@ -13,7 +26,7 @@
 > git clone https://github.com/haggman/formula-e-race-engineer.git
 > cd formula-e-race-engineer
 > source activate.sh
-> bash setup/all.sh
+> bash setup/all.sh         # TEAM: only the lead runs this — builds the shared data plane
 > source activate.sh        # set a couple of final env vars
 > ```
 
@@ -37,6 +50,20 @@ António Félix da Costa, who started P10 and won. The data is real: every
 lap, every overtake, every attack-mode activation, 1.28 million telemetry
 samples. The race replays through your project at up to 5× speed, and
 your agent rides along.
+
+**On a team?** If you're a member who didn't run STEP 0, set up your own
+Cloud Shell now — home directories aren't shared, so everyone who writes or
+runs code needs their own clone and venv. The lead already built the shared
+data plane, so you skip the install:
+
+> **WHERE:** Cloud Shell → Open Terminal
+> **WHAT:**
+> ```bash
+> git clone https://github.com/haggman/formula-e-race-engineer.git
+> cd formula-e-race-engineer
+> source activate.sh        # builds your venv + env vars; deploys nothing
+> ```
+> Do **not** run `bash setup/all.sh` — that's the lead's once-per-project step.
 
 First, confirm your Step-0 setup finished:
 
