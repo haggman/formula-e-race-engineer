@@ -14,6 +14,7 @@
 > cd formula-e-race-engineer
 > source activate.sh
 > bash setup/all.sh
+> source activate.sh        # set a couple of final env vars
 > ```
 
 That last command deploys your personal race-data plane (~10 minutes,
@@ -50,7 +51,6 @@ First, confirm your Step-0 setup finished:
 > ```bash
 > source activate.sh        # every new tab needs this — it's always the fix
 > bash setup/verify.sh      # five checks; you want the GREEN LIGHT
-> source activate.sh        # set a couple of final env vars
 > ```
 
 If a check is ✗, it names the setup script to rerun. Indexes "still
