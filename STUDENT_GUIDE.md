@@ -8,7 +8,7 @@
 
 > **WHERE:** your lab project's Google Cloud console → Cloud Shell (the `>_`
 > icon, top right) → Open Terminal. Authorize if prompted.
-> **WHAT — paste all four lines:**
+> **WHAT — paste all five lines:**
 > ```bash
 > git clone https://github.com/haggman/formula-e-race-engineer.git
 > cd formula-e-race-engineer
@@ -18,13 +18,7 @@
 > ```
 
 That last command deploys your personal race-data plane (~10 minutes,
-budget 20). **Don't watch it.** Open a second Cloud Shell tab (the `+`)
-and get your editor ready instead:
-
-> ```bash
-> cd formula-e-race-engineer
-> cloudshell workspace .        # opens the Cloud Shell Editor in the repo
-> ```
+budget 20). **Don't watch it** — leave it running in this tab.
 
 ⏸ **STOP HERE. Eyes up front — the instructor takes it from here.**
 When they send you back to this guide, pick up at **Welcome back** below.
@@ -55,6 +49,15 @@ First, confirm your Step-0 setup finished:
 
 If a check is ✗, it names the setup script to rerun. Indexes "still
 building" just means wait a few minutes and re-verify.
+
+With setup green, open the Cloud Shell Editor on the repo — this is your
+home for the rest of the build:
+
+> **WHERE:** Cloud Shell terminal, repo root
+> **WHAT:**
+> ```bash
+> cloudshell workspace .        # opens the Cloud Shell Editor in the repo
+> ```
 
 ## The map
 
