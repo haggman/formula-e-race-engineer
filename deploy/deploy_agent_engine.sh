@@ -28,14 +28,51 @@ if [[ -f deploy/.engine_resource ]]; then
     echo "Updating existing engine: ${EXISTING_ID}"
 fi
 
-adk deploy agent_engine \
-    --project="$PROJECT_ID" \
-    --region="$REGION" \
-    --display_name="$DISPLAY_NAME" \
-    ${EXISTING_ID:+--agent_engine_id="$EXISTING_ID"} \
-    build/engine_app | tee /tmp/engine_deploy.log
+# Finding #16: the engine create is just one more flaky GCP call. #13 left
+# it un-retried on the assumption the 5-minute create was reliable; on
+# 2026-06-15 it returned a transient code 13 (INTERNAL) and a clean re-run
+# (no code change) succeeded. Two traps make this one different from the
+# 6x10s IAM loops:
+#   1. `adk deploy` SWALLOWS the API error and still exits 0 — so success is
+#      gated on parsing a reasoningEngines name, never on $?. (That swallow
+#      is why a failed create used to fall through to the misleading
+#      "Could not parse the resource name" copy-it-yourself message.)
+#   2. The create is EXPENSIVE (5-10 min on success) — so this retries few
+#      times with a long pause, NOT 6x10s, and ONLY on a transient
+#      signature. A deterministic failure (bad requirements / INVALID_
+#      ARGUMENT / quota) fails fast so we don't burn ~30 min on a build that
+#      can never pass. Tunable via ENGINE_DEPLOY_ATTEMPTS / _DELAY.
+ENGINE_DEPLOY_ATTEMPTS="${ENGINE_DEPLOY_ATTEMPTS:-3}"
+ENGINE_DEPLOY_DELAY="${ENGINE_DEPLOY_DELAY:-30}"
+RESOURCE=""
+for attempt in $(seq 1 "$ENGINE_DEPLOY_ATTEMPTS"); do
+    # 2>&1 so the API error text lands in the log for classification below.
+    adk deploy agent_engine \
+        --project="$PROJECT_ID" \
+        --region="$REGION" \
+        --display_name="$DISPLAY_NAME" \
+        ${EXISTING_ID:+--agent_engine_id="$EXISTING_ID"} \
+        build/engine_app 2>&1 | tee /tmp/engine_deploy.log
 
-RESOURCE=$(grep -oE 'projects/[^ ]+/reasoningEngines/[0-9]+' /tmp/engine_deploy.log | tail -1 || true)
+    RESOURCE=$(grep -oE 'projects/[^ ]+/reasoningEngines/[0-9]+' /tmp/engine_deploy.log | tail -1 || true)
+    [[ -n "$RESOURCE" ]] && break   # got a resource name => the create stuck
+
+    # No resource name => the create failed. Retry only if it looks transient.
+    if grep -qiE "'code': ?(13|14|4)|INTERNAL|UNAVAILABLE|DEADLINE_EXCEEDED|try again|temporar|backend error|503|500" /tmp/engine_deploy.log; then
+        if [[ "$attempt" -lt "$ENGINE_DEPLOY_ATTEMPTS" ]]; then
+            echo "    ...engine create returned a transient error (no resource name) — retry ${attempt}/${ENGINE_DEPLOY_ATTEMPTS} in ${ENGINE_DEPLOY_DELAY}s" >&2
+            sleep "$ENGINE_DEPLOY_DELAY"
+            continue
+        fi
+        echo "ERROR: engine create failed with a transient error after ${ENGINE_DEPLOY_ATTEMPTS} attempts." >&2
+    else
+        echo "ERROR: engine create failed and the error does NOT look transient — not retrying." >&2
+        echo "       This is usually a requirements/build problem (bad dependency, INVALID_ARGUMENT, quota)." >&2
+    fi
+    echo "       Inspect /tmp/engine_deploy.log, and the build logs:" >&2
+    echo "         gcloud logging read 'resource.type=\"aiplatform.googleapis.com/ReasoningEngine\"' --freshness=15m --order=asc --format='value(textPayload)' --project=$PROJECT_ID" >&2
+    exit 1
+done
 if [[ -n "$RESOURCE" ]]; then
     echo "$RESOURCE" > deploy/.engine_resource
     echo "== Saved resource name to deploy/.engine_resource =="

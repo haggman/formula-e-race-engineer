@@ -707,6 +707,13 @@ Three passes = your lanes merged.
 
 ## When things go sideways
 
+**First move for any setup/deploy hiccup: just run that step again.** The
+`setup/` scripts are built to be safely re-runnable — they replace tables,
+re-use existing resources, and absorb the propagation/transient errors that a
+fresh cloud project throws on the first try. A flaky `code 13`, a "retry N/6"
+line, or a step that died mid-deploy is almost always cleared by re-running
+the same script before you go digging in logs.
+
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | `adk web` lists `starter`, not `race_engineer` | It scans one level down | Run `adk web starter --allow_origins "*"` from the repo root |

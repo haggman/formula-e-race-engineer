@@ -612,3 +612,46 @@ still physically return any lap. Watch it across runs and future model
 churn. The bulletproof version is a hard "max lap = current_lap" clamp on
 those four tools (a real code change, deferred unless the prompt guard
 proves flaky).
+
+### Finding #16 — the engine create itself was the last un-retried flaky call (CLOSED 2026-06-15)
+
+Hit during a run-of-show rehearsal. Steps 1–6 + verify all green; step 7's
+engine create returned `Deploy failed: Failed to create Agent Engine:
+{'code': 13, ...}` (INTERNAL, the generic backend-hiccup bucket — message is
+just a link to the troubleshooting page). Build logs (terminal tee AND Logs
+Explorer) showed NO error: the create failed before/independently of the
+requirements build, the tell of a transient backend fault, not a bad
+dependency. Re-running step 7 with zero code changes succeeded cleanly,
+confirming ephemeral.
+
+This is the call Finding #13 explicitly left exposed — it noted the
+agent-engine datastore.user grant was "shielded so far only by the 5-minute
+engine create," i.e. the create was assumed reliable. It isn't; it's one
+more flaky GCP call, same class as #8/#12/#13.
+
+Two traps made it worse than a missing retry:
+- **`adk deploy` swallows the API error and still exits 0.** With
+  `set -euo pipefail` a real non-zero would have stopped the script at the
+  deploy line; instead it sailed past to the resource-name parse, found
+  nothing, and printed the misleading `!! Could not parse the resource name
+  … copy it into deploy/.engine_resource manually` — which reads like a
+  parser bug, not a failed deploy. Lesson: success is gated on parsing a
+  `reasoningEngines/<id>` name, never on `$?`.
+- **The create is expensive (5–10 min on success).** The 6×10s IAM pattern
+  is wrong here — blindly retrying a genuinely broken `requirements.txt`
+  would burn ~30 min before failing.
+
+Fix (`engine_create_retry_patch`, deploy/deploy_agent_engine.sh): wrap the
+`adk deploy` + resource-parse in a retry loop (default `ENGINE_DEPLOY_ATTEMPTS=3`,
+`ENGINE_DEPLOY_DELAY=30`, both env-tunable), captured with `2>&1` so the
+error text is classifiable. Retry ONLY on a transient signature (code
+13/14/4, INTERNAL, UNAVAILABLE, DEADLINE_EXCEEDED, 500/503, "try again",
+"temporar…", "backend error"); on any other failure (deterministic build /
+INVALID_ARGUMENT / quota) fail fast with a pointer to the log-watch
+one-liner instead of retrying. A persistent transient failure now exits 1
+loudly rather than falling through to the manual-copy message.
+
+Validation owed: folds into the next virgin-project `setup/all.sh` pass —
+confirm a clean first-create still parses the resource name and grants
+datastore.user (happy path untouched), and that a forced fail-fast
+(temporarily bad requirement) exits immediately without 3× retries.

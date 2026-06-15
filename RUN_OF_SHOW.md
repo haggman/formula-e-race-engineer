@@ -55,7 +55,7 @@ Measured timings (fresh resourced project, 2026-06-06):
 | Step | Measured | Notes |
 |---|---|---|
 | `setup/all.sh` (steps 1–6 + verify) | ~10 min typical, budget 20 | Firestore index builds are the variable. "…IAM can't see … yet — retry N/6" lines during steps 3/5/6/7 are NORMAL on a fresh project (SA and service-agent propagation), not failures. |
-| `setup/7_deploy_cloud.sh` | **8m 14s** first-create | Engine create **5m 32s** — and it is SILENT; the script prints a log-watch one-liner, open it in a second tab so the silence has a heartbeat. Frontend build+deploy **2m 42s**. Reruns (engine update) are faster. |
+| `setup/7_deploy_cloud.sh` | **8m 14s** first-create | Engine create **5m 32s** — and it is SILENT; the script prints a log-watch one-liner, open it in a second tab so the silence has a heartbeat. Frontend build+deploy **2m 42s**. Reruns (engine update) are faster. A transient `code 13 / INTERNAL` on the create now auto-retries (3×, 30s apart — Finding #16); an `…engine create returned a transient error — retry N/3` line is NORMAL, not a failure. A non-transient failure (bad requirements) fails fast instead of retrying. |
 
 The script ends by printing the public pit-wall URL — that URL goes on the
 projector. **One-engineer-per-pool rule:** from the moment fe-frontend is
@@ -291,6 +291,17 @@ from a tool. That pattern transfers to everything agentic you'll build."
   go stale, not wrong.
 
 ## Troubleshooting (instructor-grade)
+
+**Default first move on any setup/deploy failure: rerun the named script.**
+The `setup/`+`deploy/` scripts are built to be safely re-runnable — BQ load is
+WRITE_TRUNCATE + `CREATE OR REPLACE`, the Cloud Run/Firestore/engine deploys
+are describe-guarded create-or-update with the 6×10s IAM retries (Finding
+#11), and the engine create now self-retries transient `code 13` (Finding
+#16). So a transient/propagation failure is almost always cleared by a rerun;
+reach for logs only when a rerun fails the same way (that's the signal it's
+deterministic — bad requirements, quota, a real misconfig). One exception:
+this is about the `setup/`+`deploy/` scripts, **not** `source activate.sh`,
+which teammates should not re-run (it's the shared install).
 
 | Symptom | Cause | Fix |
 |---|---|---|
