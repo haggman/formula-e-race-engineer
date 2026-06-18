@@ -207,9 +207,7 @@ file you created at minute one hits the pit wall knowing what NOW
 means. Tier E, thirty: persona — generation three, your engineer, your
 voice, out loud. Tier F is yours to play: trigger weights, a new
 strategic rule, a missing tool. One agent, never thrown away. Stop
-anywhere and you still demo something real. Teams: there's a lanes
-table — triggers can start minutes in; persona drafts early and goes
-live at D.
+anywhere and you still demo something real.
 
 And hear this clearly: `solution/` is the answer key, same layout file for
 file — your Tiers A–C key is `solution/scaffold/` — and using it is
@@ -257,13 +255,11 @@ from the tool with no lap reconstruction. Rehearse once in the morning
 varies run to run, the undercount doesn't.
 - The question bank (guide + DEMO.md) feeds anyone whose demo needs
   material. The weather question is the crowd-pleaser.
-- Mid-afternoon, nudge teams to the 10-minute integration ritual (lanes
-  table in the guide).
 
 ## The wrap (last 20 minutes)
 
 Volunteer demos — push for voice questions and custom Tier-F triggers, not
-slideware. Close on the doctrine: "Every group here built the same thing
+slideware. Close on the doctrine: "Everyone here built the same thing
 in one important sense: a system where the AI never decides WHEN to act —
 deterministic code does — and is never trusted on facts it didn't pull
 from a tool. That pattern transfers to everything agentic you'll build."
@@ -300,8 +296,9 @@ are describe-guarded create-or-update with the 6×10s IAM retries (Finding
 #16). So a transient/propagation failure is almost always cleared by a rerun;
 reach for logs only when a rerun fails the same way (that's the signal it's
 deterministic — bad requirements, quota, a real misconfig). One exception:
-this is about the `setup/`+`deploy/` scripts, **not** `source activate.sh`,
-which teammates should not re-run (it's the shared install).
+this is about the `setup/`+`deploy/` scripts, **not** `source activate.sh` —
+that's the per-tab environment setup, harmless to re-source and never the
+thing you "rerun to fix."
 
 | Symptom | Cause | Fix |
 |---|---|---|

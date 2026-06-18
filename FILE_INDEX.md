@@ -13,7 +13,7 @@ just the files you touch — you don't need this map.)
 | `RUN_OF_SHOW.md` | For whoever runs the event: morning-of checklist, the 20-min opening, checkpoints, the Tier B/C set-piece. |
 | `DEMO.md` | Demo choreography: question bank, Attack Mode explainer, how to drive a live showing. |
 | `HOW_IT_WORKS.md` | Architecture deep-dive — how the data plane, agent, and frontend fit together. |
-| `BONUS.md` | The Tier F stretch board: optional extensions for teams that finish early. |
+| `BONUS.md` | The Tier F stretch board: optional extensions if you finish early. |
 | `PACKAGING.md` | Living Phase-2 record — packaging decisions and findings for the deliverer. |
 | `SMOKE_TEST.md` | ~15-min validation pass for a fresh deployment (setup gate + agent/time-honesty/overtake/pit-wall checks). |
 
