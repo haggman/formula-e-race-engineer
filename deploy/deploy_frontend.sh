@@ -38,7 +38,7 @@ REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # Which agent package the deployed frontend resolves prompts/config/persona
 # through. Default: the reference. Bonus path:
 #   export DEPLOY_AGENT_PACKAGE=starter.race_engineer
-# ships YOUR team's agent with the deployed pit wall.
+# ships YOUR agent with the deployed pit wall.
 DEPLOY_AGENT_PACKAGE="${DEPLOY_AGENT_PACKAGE:-solution.race_engineer}"
 
 # --- The deployed engine (required: this frontend runs AGENT_MODE=engine) ---

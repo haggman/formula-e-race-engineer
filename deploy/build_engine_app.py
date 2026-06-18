@@ -28,7 +28,7 @@ on the engine. So we build `build/engine_app/`:
 Run from the repo root:  python3 deploy/build_engine_app.py
 Idempotent: wipes and rebuilds build/engine_app each time.
 DEPLOY_AGENT_PACKAGE picks the source package (default
-solution.race_engineer; bonus: starter.race_engineer ships a team's own
+solution.race_engineer; bonus: starter.race_engineer ships your own
 agent). Deliberately its OWN knob — NOT activate.sh's AGENT_PACKAGE,
 whose starter default would footgun instructor deploys.
 """

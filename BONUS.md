@@ -1,4 +1,4 @@
-# BONUS board — for teams that finish early
+# BONUS board — if you finish early
 
 Everything here is **additive**: nothing on this board can break the build
 you already demo. Each ticket lists the surface you'll touch, the spec, and
@@ -128,7 +128,7 @@ the demo payoff — no solutions. Sizes: **[S]** < 20 min · **[M]** 30–45 min
   > ```
   > Engine creation is **silent for 5–10 minutes** — that's normal. You get a
   > public pit-wall URL at the end.
-- **Payoff:** your team's engineer, on a public URL, on real infrastructure —
+- **Payoff:** your engineer, on a public URL, on real infrastructure —
   the demo runs from a phone.
 
 ---

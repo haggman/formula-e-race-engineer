@@ -82,7 +82,9 @@ def main() -> int:
         from google.cloud import firestore
         db = firestore.Client(project=os.environ["PROJECT_ID"])
         race_id = os.environ.get("RACE_ID", "berlin_2024_r10")
-        doc = db.collection("race_states").document(race_id).get()
+        # Bounded read: if setup hasn't run (no Firestore DB / API off) this
+        # raises fast instead of retrying — verify reports the miss, no hang.
+        doc = db.collection("race_states").document(race_id).get(timeout=15)
         if not doc.exists:
             bad(f"race_states/{race_id} missing — has the sim published since the "
                 "State Writer deployed? RESTART the sim and re-verify.")
@@ -118,7 +120,8 @@ def main() -> int:
                   "collectionGroups/race_events")
 
         def index_states():
-            idx = list(admin.list_indexes(parent=parent))
+            # Bounded so a not-yet-set-up project fails fast (no DB / API off).
+            idx = list(admin.list_indexes(parent=parent, timeout=20))
             return ([i for i in idx if i.state.name == "READY"],
                     [i for i in idx if i.state.name == "CREATING"])
 
@@ -152,8 +155,12 @@ def main() -> int:
         from google.cloud import bigquery
         bq = bigquery.Client(project=os.environ["PROJECT_ID"],
                              location=os.environ["REGION"])
-        laps = list(bq.query("SELECT COUNT(*) AS n FROM `fe_race10.laps`").result())[0].n
-        telem = list(bq.query("SELECT COUNT(*) AS n FROM `fe_race10.telemetry`").result())[0].n
+        # Bounded query + result waits: a missing dataset / disabled API raises
+        # fast rather than hanging when setup hasn't run.
+        laps = list(bq.query("SELECT COUNT(*) AS n FROM `fe_race10.laps`",
+                             timeout=30).result(timeout=30))[0].n
+        telem = list(bq.query("SELECT COUNT(*) AS n FROM `fe_race10.telemetry`",
+                              timeout=30).result(timeout=30))[0].n
         if laps >= 800:
             ok(f"fe_race10.laps: {laps} rows")
         else:

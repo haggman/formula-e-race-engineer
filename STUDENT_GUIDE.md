@@ -6,18 +6,13 @@
 
 ## STEP 0 — do this FIRST, before the instructor starts talking
 
-**Solo or team?** Launching the lab gives you one shared project plus a set
-of sign-ins — an **admin account** and **User-1…User-5**, all with the same
-password and console URL.
+**Log in.** Starting the lab usually signs you into the Google Cloud console
+automatically. If it doesn't, use the temporary username and password shown
+just below the **Start Lab** button to sign in.
 
-- **Solo:** log in with any account and do everything in this guide yourself.
-- **Team:** hand out User-1…User-5 to your teammates; the **team lead takes the
-  admin account**. Everyone logs into the **same project**. The lead runs STEP 0
-  once (below) — it builds the shared data plane (BigQuery, Firestore, Cloud Run)
-  the whole project uses. Teammates **don't** rerun the install (it's redundant,
-  and concurrent deploys can collide) — they set up their own Cloud Shell at
-  **Welcome back**, just below. See **Working as a team** at the end for how to
-  split the build itself.
+You'll run STEP 0 once (below). It builds your data plane — BigQuery,
+Firestore, and Cloud Run — the foundation everything else in this guide
+builds on.
 
 > **WHERE:** your lab project's Google Cloud console → Cloud Shell (the `>_`
 > icon, top right) → Open Terminal. Authorize if prompted.
@@ -26,7 +21,7 @@ password and console URL.
 > git clone https://github.com/haggman/formula-e-race-engineer.git
 > cd formula-e-race-engineer
 > source activate.sh
-> bash setup/all.sh         # TEAM: only the lead runs this — builds the shared data plane
+> bash setup/all.sh         # builds your data plane: BigQuery, Firestore, Cloud Run
 > source activate.sh        # set a couple of final env vars
 > ```
 
@@ -50,20 +45,6 @@ António Félix da Costa, who started P10 and won. The data is real: every
 lap, every overtake, every attack-mode activation, 1.28 million telemetry
 samples. The race replays through your project at up to 5× speed, and
 your agent rides along.
-
-**On a team?** If you're a member who didn't run STEP 0, set up your own
-Cloud Shell now — home directories aren't shared, so everyone who writes or
-runs code needs their own clone and venv. The lead already built the shared
-data plane, so you skip the install:
-
-> **WHERE:** Cloud Shell → Open Terminal
-> **WHAT:**
-> ```bash
-> git clone https://github.com/haggman/formula-e-race-engineer.git
-> cd formula-e-race-engineer
-> source activate.sh        # builds your venv + env vars; deploys nothing
-> ```
-> Do **not** run `bash setup/all.sh` — that's the lead's once-per-project step.
 
 First, confirm your Step-0 setup finished:
 
@@ -623,7 +604,7 @@ scorer fires, and your engineer — in YOUR voice — explains it out loud.
 Then hold SPACE and ask a question with your actual voice. That's the
 moment.
 
-## Tier F — Make the engineer yours (overflow / team stretch)
+## Tier F — Make the engineer yours (overflow / stretch)
 
 **Open this file:** `shared/scorer.py` (the weights table at the top) —
 plus `toolbox/tools.yaml` for the missing-tool challenge.
@@ -667,27 +648,6 @@ negative space — what it now speaks on, and what it stays quiet about.
 > ```
 
 **Checkpoint demo:** a trigger YOU created (or re-weighted) firing live.
-
-## Working as a team
-
-Three lanes, three test scripts, one agent:
-
-| Lane | You own | Validator | Needs first |
-|---|---|---|---|
-| **Spine** (A–D) | `starter/race_engineer/agent.py` — one file, four tiers | `adk web starter --allow_origins "*"`, then `python scripts/agent_chat.py` | setup green |
-| **Persona** (E) | `prompts.py` — DRAFT during A–C (read the GIVEN sections, write your `_VOICE` and `_CALL_TYPES` against the TODO(E) specs); your words go LIVE the moment the spine links the production prompt | `bash demo.sh` | spine reaches Tier D (to hear it) |
-| **Triggers** (F) | scorer weights + the arming rule | `python scripts/local_test.py --verbose` | the spine's `adk create` — the first three minutes |
-
-The spine is deliberately serial — its tiers motivate each other — so on
-a team, ONE person drives it while the others draft Persona, tune
-Triggers, and read `HOW_IT_WORKS.md` + `frame_tools.py` between turns.
-Swap the driver at each tier if you like; every tier is a clean handoff
-point.
-
-**Integration ritual** (10 minutes, mid-afternoon): spine reaches Tier D
-→ one fused question in `agent_chat.py` (the Wehrlein pace comparison) →
-`bash demo.sh` and let it talk through lap 3 in the Persona lane's voice.
-Three passes = your lanes merged.
 
 ## Question bank (for your demos)
 
