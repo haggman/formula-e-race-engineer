@@ -33,6 +33,7 @@ Re-run the gate any time with `bash setup/verify.sh`.
 ## 2. Agent smoke — the reference agent end to end
 
 ```bash
+source activate.sh    # again: picks up TOOLBOX_URL now that step 1 deployed the Toolbox
 AGENT_PACKAGE=solution.race_engineer python scripts/agent_chat.py
 ```
 

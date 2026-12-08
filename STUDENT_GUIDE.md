@@ -227,11 +227,14 @@ the plumbing that's already waiting for it.
 > ```bash
 > adk create starter/race_engineer --model gemini-4-hydrogen \
 >     --project "$PROJECT_ID" --region global
-> # ADK will ask: "Non-empty folder already exist ... Override existing
-> # content? [y/N]" — say y. The folder isn't empty because your given
-> # chassis (config, the production prompt file, the live-state tools) is
-> # already in it. ADK adds its three files alongside and touches nothing
-> # else.
+> # ADK asks two things:
+> #   "Enable telemetry? [Y/n]" — your call. It is asked once, the first
+> #   time you run an adk command, and the hack works the same either way.
+> #   "Non-empty folder already exist ... Override existing content? [y/N]"
+> #   — say y. The folder isn't empty because your given chassis (config,
+> #   the production prompt file, the live-state tools) is already in it.
+> #   ADK writes four files (agent.py, __init__.py, .env, .gitignore) and
+> #   touches nothing else.
 > ```
 
 Look at `starter/race_engineer/agent.py` — what you got is a `root_agent`

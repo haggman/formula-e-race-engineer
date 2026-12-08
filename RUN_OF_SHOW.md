@@ -34,6 +34,8 @@ You need: the data plane, the deployed engine, and the public pit-wall URL
 > source activate.sh
 > bash setup/all.sh              # data plane: budget 20 min, ~10 typical
 > bash setup/7_deploy_cloud.sh   # engine + public pit wall: budget 10
+>                                # (the first adk command in a new shell asks
+>                                # "Enable telemetry? [Y/n]" — answer it once)
 > python scripts/engine_smoke.py # one real call through the deployed engine
 > python scripts/stage_probe.py --stage a   # rehearse the Tier A beat (~2 min)
 > python scripts/stage_probe.py --stage b   # rehearse Tier B + the set-piece (~5 min)
