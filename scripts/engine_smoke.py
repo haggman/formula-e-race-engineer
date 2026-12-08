@@ -1,4 +1,4 @@
-"""Smoke test for the deployed Agent Engine instance (chunk 12, Pass 2).
+"""Smoke test for the deployed Agent Runtime instance (chunk 12, Pass 2).
 
 Reads deploy/.engine_resource, opens a remote session, asks two questions —
 one that exercises the BigQuery path (Toolbox over its public URL) and one
@@ -18,8 +18,7 @@ import pathlib
 import sys
 import time
 
-import vertexai
-from vertexai import agent_engines
+import agentplatform
 
 RESOURCE_FILE = pathlib.Path(__file__).resolve().parent.parent / "deploy" / ".engine_resource"
 
@@ -36,8 +35,8 @@ def main() -> None:
     project, location = resource.split("/")[1], resource.split("/")[3]
     print(f"Engine: {resource}")
 
-    vertexai.init(project=project, location=location)
-    app = agent_engines.get(resource)
+    client = agentplatform.Client(project=project, location=location)
+    app = client.runtimes.get(name=resource)
 
     ops = sorted({s.get("name", "?") for s in app.operation_schemas()})
     print(f"Registered operations: {', '.join(ops)}\n")
@@ -58,16 +57,20 @@ def main() -> None:
             raw_events.append(event)
             content = event.get("content") if isinstance(event, dict) else None
             for part in (content or {}).get("parts", []):
-                if part.get("function_call"):
-                    print(f"      ▶ {part['function_call'].get('name')}")
-                if part.get("function_response") and verbose:
-                    resp = json.dumps(part["function_response"], default=str)
+                call = part.get("function_call") or part.get("functionCall")
+                if call:
+                    print(f"      ▶ {call.get('name')}")
+                response = part.get("function_response") or part.get("functionResponse")
+                if response and verbose:
+                    resp = json.dumps(response, default=str)
                     print(f"      ◀ {resp[:300]}")
                 if part.get("text"):
                     final_text.append(part["text"])
-            if isinstance(event, dict) and event.get("error_message"):
-                print(f"      !! error event: {event.get('error_code')}: "
-                      f"{event['error_message'][:200]}")
+            if isinstance(event, dict):
+                error = event.get("error_message") or event.get("errorMessage")
+                if error:
+                    code = event.get("error_code") or event.get("errorCode")
+                    print(f"      !! error event: {code}: {error[:200]}")
         answer = "".join(final_text).strip()
         print(f"  ENGINEER: {answer if answer else '(EMPTY)'}")
         print(f"  ({time.monotonic() - t0:.1f}s)")

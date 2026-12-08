@@ -7,7 +7,7 @@
 # index builds are the one variable). Idempotent: safe to rerun after a
 # failure — completed steps fast-forward.
 #
-# What this does NOT do: deploy Agent Engine or the Cloud Run frontend.
+# What this does NOT do: deploy Agent Runtime or the Cloud Run frontend.
 # Those are the optional instructor extras: bash setup/7_deploy_cloud.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."

@@ -6,8 +6,8 @@
                        behavior preserved verbatim (RunConfig tool ceilings,
                        fresh session per trigger, persistent Q&A session).
 
-    AGENT_MODE=engine  The deployed Vertex AI Agent Engine, via
-                       vertexai.agent_engines. Requires AGENT_ENGINE_RESOURCE
+    AGENT_MODE=engine  The deployed Agent Runtime, via
+                       the Agent Platform SDK. Requires AGENT_ENGINE_RESOURCE
                        (activate.sh exports it from deploy/.engine_resource
                        when present).
 
@@ -33,7 +33,7 @@ Engine-mode design notes:
     substitutes WALL-CLOCK timeouts (FIRE_TIMEOUT_S / ASK_TIMEOUT_S): per
     chunk 8 policy a stale radio call is worse than a missed one, and the
     caller's drop-with-cooldown handling already owns the failure path.
-  - The agent_engines SDK BLOCKS the event loop (even its async_* variants,
+  - The Agent Platform SDK BLOCKS the event loop (even its async_* variants,
     observed live: jerky UI, stalled /api/stt). Engine calls therefore run
     as the sync SDK methods inside asyncio.to_thread — see
     EngineAgentClient's class docstring.
@@ -157,14 +157,14 @@ class LocalAgentClient:
 
 
 # ============================================================================
-# Engine: the deployed Agent Engine (sync SDK inside asyncio.to_thread)
+# Engine: the deployed Agent Runtime (sync SDK inside asyncio.to_thread)
 # ============================================================================
 
 
 class EngineAgentClient:
-    """Calls the deployed Vertex AI Agent Engine.
+    """Calls the deployed Agent Runtime.
 
-    EVENT-LOOP DISCIPLINE: the agent_engines SDK's query path blocks —
+    EVENT-LOOP DISCIPLINE: the Agent Platform SDK's query path blocks —
     observed live, it stalls the frontend's shared asyncio loop for the
     full duration of each engine call (state broadcasts burst, the lap
     ring sweeps in jerks, /api/stt sits unserved 20-30s). The SDK's
@@ -179,14 +179,17 @@ class EngineAgentClient:
     """
 
     def __init__(self, resource: str) -> None:
-        import vertexai
-        from vertexai import agent_engines
+        # The Agent Platform SDK (google-cloud-agentplatform). It replaced
+        # the vertexai.agent_engines surface: a client object instead of a
+        # global vertexai.init(), and `runtimes` instead of `agent_engines`.
+        import agentplatform
 
         # projects/{project}/locations/{location}/reasoningEngines/{id}
+        # (the resource path keeps its reasoningEngines segment)
         parts = resource.split("/")
         project, location = parts[1], parts[3]
-        vertexai.init(project=project, location=location)
-        self.app = agent_engines.get(resource)
+        client = agentplatform.Client(project=project, location=location)
+        self.app = client.runtimes.get(name=resource)
         self.resource = resource
         self._qa_session_id: str | None = None
         # One-slot session prefetch for trigger fires: create_session is
@@ -234,13 +237,14 @@ class EngineAgentClient:
         ):
             if not isinstance(event, dict):
                 continue
-            if event.get("error_message"):
-                raise RuntimeError(
-                    f"engine error {event.get('error_code')}: "
-                    f"{event['error_message'][:200]}"
-                )
+            # Accept both spellings: the runtime has returned snake_case
+            # events; a camelCase serialization must not read as silence.
+            error = event.get("error_message") or event.get("errorMessage")
+            if error:
+                code = event.get("error_code") or event.get("errorCode")
+                raise RuntimeError(f"engine error {code}: {error[:200]}")
             for part in (event.get("content") or {}).get("parts", []):
-                if part.get("function_call"):
+                if part.get("function_call") or part.get("functionCall"):
                     tool_calls += 1
                 if part.get("text"):
                     final.append(part["text"])

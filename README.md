@@ -27,7 +27,7 @@ source activate.sh        # venv + env (run in every new Cloud Shell tab)
 bash setup/all.sh         # deploy the full data plane (budget 20 min, ~10 typical) + verify
 ```
 
-Optional instructor extras (Agent Engine + public Cloud Run pit wall):
+Optional instructor extras (Agent Runtime + public Cloud Run pit wall):
 `bash setup/7_deploy_cloud.sh`
 
 ## Architecture
@@ -36,14 +36,14 @@ Optional instructor extras (Agent Engine + public Cloud Run pit wall):
 [simulator on Cloud Run] → Pub/Sub → [State Writer on Cloud Run] → Firestore
                                                                        ↑
 [Pit-wall frontend: FastAPI + websocket UI, scorer, TTS/STT] ──────────┘
-        └── invokes → [ADK Race Engineer agent: gemini-3.5-flash]
+        └── invokes → [ADK Race Engineer agent: gemini-4-hydrogen]
                           ├── frame tools → Firestore (the live "now")
                           └── MCP Toolbox → BigQuery  (the recorded "then":
                               14 tools: 11 curated + discovery + SQL)
 ```
 
 The agent runs in-process during development (`AGENT_MODE=local`) or on
-Vertex AI Agent Engine (`AGENT_MODE=engine`, the deployed demo path). The
+Agent Runtime (`AGENT_MODE=engine`, the deployed demo path). The
 `AGENT_PACKAGE` env var selects WHICH agent the system loads:
 `starter.race_engineer` (the student build — the default) or
 `solution.race_engineer` (the complete reference).

@@ -22,7 +22,7 @@ import os
 
 from google.adk.agents import Agent
 
-MODEL = os.environ.get("FE_MODEL", "gemini-3.5-flash")
+MODEL = os.environ.get("FE_MODEL", "gemini-4-hydrogen")
 
 ROOT_AGENT_DESCRIPTION = (
     "A Formula E race engineer for car 13 (Antonio Felix da Costa, "

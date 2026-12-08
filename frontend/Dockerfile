@@ -7,7 +7,7 @@ COPY frontend/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Shared models + the agent package (prompts/config/snapshot/state_client —
-# the agent RUNTIME lives on Agent Engine; see frontend/requirements.txt)
+# the agent itself runs on Agent Runtime; see frontend/requirements.txt)
 COPY shared/ ./shared/
 COPY solution/ ./solution/
 # Bonus deploy path: either agent package must resolve in-container

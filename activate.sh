@@ -28,6 +28,10 @@ VENV_DIR="${REPO_ROOT}/.venv"
 
 if [[ ! -d "$VENV_DIR" ]]; then
     echo ">>> Creating virtual environment at $VENV_DIR"
+    if ! python3 -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)'; then
+        echo "ERROR: $(python3 --version 2>&1) found, but this repo needs Python 3.11 or newer." >&2
+        return 1 2>/dev/null || exit 1
+    fi
     python3 -m venv "$VENV_DIR"
 fi
 
@@ -55,7 +59,7 @@ if [[ -f "$REQ_FILE" ]]; then
     fi
 fi
 
-# --- Vertex AI / ADK ---
+# --- Gemini Platform / ADK ---
 export GOOGLE_GENAI_USE_VERTEXAI=1
 export GOOGLE_CLOUD_PROJECT="$PROJECT_ID"
 export GOOGLE_CLOUD_LOCATION="${GOOGLE_CLOUD_LOCATION:-global}"
@@ -70,7 +74,7 @@ export TOOLBOX_URL
 
 # --- Agent mode (chunk 13) ---
 # local  = InMemoryRunner in-process (the dev path, default)
-# engine = the deployed Agent Engine (set AGENT_MODE=engine before sourcing,
+# engine = the deployed Agent Runtime (set AGENT_MODE=engine before sourcing,
 #          or per-run: AGENT_MODE=engine uvicorn frontend.main:app ...)
 export AGENT_MODE="${AGENT_MODE:-local}"
 

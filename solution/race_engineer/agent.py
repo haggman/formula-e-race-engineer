@@ -43,10 +43,23 @@ from solution.race_engineer.tools.frame_tools import (
 
 # FE_MODEL env knob — flip models without code edits. Different models
 # draw from different capacity pools; under SUSTAINED 429s the escape is
-# a GA model on a REGIONAL endpoint (visible, raisable per-project quota
-# instead of the global shared pool):
-#   export FE_MODEL=gemini-2.5-flash GOOGLE_CLOUD_LOCATION=us-central1
-MODEL = os.environ.get("FE_MODEL", "gemini-3.5-flash")
+# another model on the same global endpoint:
+#   export FE_MODEL=gemini-3.8-flash
+# and, if that pool is throttled too, the US multi-region endpoint:
+#   export GOOGLE_CLOUD_LOCATION=us
+# (gemini-4-hydrogen and gemini-3.8-flash are served on global / us / eu
+# only — there is no single-region endpoint such as us-central1 to fall
+# back to.)
+MODEL = os.environ.get("FE_MODEL", "gemini-4-hydrogen")
+
+# gemini-4-hydrogen thinks at HIGH unless told otherwise. That is right for hard
+# reasoning and too slow for a radio call, so we pin the level. FE_THINKING_LEVEL
+# takes low | medium | high | xhigh; "default" hands the choice back to the model.
+_THINKING_LEVEL = os.environ.get("FE_THINKING_LEVEL", "low").strip().upper()
+THINKING_CONFIG = (
+    types.ThinkingConfig(thinking_level=_THINKING_LEVEL)
+    if _THINKING_LEVEL not in ("", "DEFAULT") else None
+)
 
 # ============================================================================
 # MCP Toolbox — 11 curated BigQuery tools (toolset 'race-engineer')
@@ -67,6 +80,7 @@ toolbox_tools = ToolboxToolset(
 # Enable Provisioned Throughput (where applicable) and Exponential Backoff
 # ============================================================================
 shared_config = types.GenerateContentConfig(
+    thinking_config=THINKING_CONFIG,
     http_options=types.HttpOptions(
         api_version="v1",
         headers={"X-Vertex-AI-LLM-Request-Type": "shared"},

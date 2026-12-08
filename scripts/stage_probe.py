@@ -143,7 +143,7 @@ async def amain() -> None:
         lines.append(s)
 
     log(f"Stage probe — Tier {stage.upper()} condition | model "
-        f"{os.environ.get('FE_MODEL', 'gemini-3.5-flash')} | "
+        f"{os.environ.get('FE_MODEL', 'gemini-4-hydrogen')} | "
         f"tools on agent: {len(root_agent.tools)}")
 
     runner = InMemoryRunner(agent=root_agent, app_name=APP_NAME)

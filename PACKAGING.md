@@ -1,5 +1,11 @@
 # PACKAGING.md — Phase 2.6 (fresh-project validation + DSQ re-baseline, v1)
 
+> **Update, 2026-12-08:** the repo has since moved to `gemini-4-hydrogen`,
+> google-genai 3.3+, ADK 2.x, the Agent Platform SDK, and Google's current product names (Gemini Platform,
+> Agent Runtime). The decisions, findings, and test evidence below are the
+> record as written at the time: they keep the product names, model IDs, and
+> versions of that date, and have not been re-run.
+
 Last updated: 2026-06-06 evening (P2.6: two virgin-project installs
 validated, Finding #7 re-baselined and CLOSED, Findings #8/#9 opened and
 closed same-day; all fixes pushed to main). P1/P2/P2.5 COMPLETE — detail

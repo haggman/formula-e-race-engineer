@@ -1,17 +1,21 @@
-"""Assemble the self-contained Agent Engine deployment folder (chunk 12;
+"""Assemble the self-contained Agent Runtime deployment folder (chunk 12;
 P1.6 fix: agent_pkg excluded from staging, stale check matches imports only).
 
-Why this exists: `adk deploy agent_engine` stages ONLY the folder you point
-it at (source_packages = [that folder] — set unconditionally, no extra-
-packages mechanism in this CLI generation). Our agent imports two top-level
-repo packages (`solution.race_engineer.*`, `shared.*`) that would not exist
-on the engine. So we build `build/engine_app/`:
+Why this exists: `adk deploy agent_engine` stages the folder you point it
+at. Our agent imports two top-level repo packages
+(`solution.race_engineer.*`, `shared.*`) that would not exist on the
+runtime. So we build one self-contained folder, `build/engine_app/`:
+
+(ADK 2.x: the CLI now copies this folder into a container image that runs
+`adk api_server`, and its agent loader finds `root_agent` in agent.py. It
+also has an --extra_packages flag; vendoring keeps one folder and one
+requirements.txt, so we stay with it.)
 
     engine_app/
       __init__.py
       agent.py            <- sys.path bootstrap + re-exports root_agent
-                             (the CLI's generated app does `from .agent
-                             import root_agent`, so this name is required)
+                             (the ADK agent loader looks for `root_agent`
+                             in agent.py, so this name is required)
       race_engineer/      <- vendored copy of solution/race_engineer/, with
                              imports rewritten solution.race_engineer -> race_engineer
                              (renamed to avoid colliding with agent.py above)
@@ -23,7 +27,7 @@ on the engine. So we build `build/engine_app/`:
                              would ship dead code whose docstring/env-default
                              legitimately mention "solution.race_engineer".
       requirements.txt    <- engine runtime deps (CLI appends its own too)
-      .env                <- engine env: Vertex mode, model location, TOOLBOX_URL
+      .env                <- engine env: Gemini Platform mode, model location, TOOLBOX_URL
 
 Run from the repo root:  python3 deploy/build_engine_app.py
 Idempotent: wipes and rebuilds build/engine_app each time.
@@ -51,10 +55,10 @@ PROJECT_ID = os.environ.get("PROJECT_ID") or os.environ.get("GOOGLE_CLOUD_PROJEC
 AGENT_PACKAGE = os.environ.get("DEPLOY_AGENT_PACKAGE", "solution.race_engineer")
 PKG_PATH = REPO.joinpath(*AGENT_PACKAGE.split("."))
 
-AGENT_PY = '''"""Agent Engine entrypoint shim.
+AGENT_PY = '''"""Agent Runtime entrypoint shim.
 
-The deploy CLI generates an app file that does `from .agent import
-root_agent`, so this module must exist under this exact name. It bootstraps
+The ADK agent loader imports `root_agent` from this module, so it must
+exist under this exact name. It bootstraps
 sys.path so the vendored `race_engineer` and `shared` packages resolve as
 top-level absolute imports, then re-exports the agent.
 """
@@ -68,13 +72,25 @@ if _here not in sys.path:
 from race_engineer.agent import root_agent  # noqa: E402,F401
 '''
 
-REQUIREMENTS = """google-adk[toolbox]>=1.0,<2
-toolbox-core==1.1.0
+# Naming google-cloud-agentplatform here matters: without it the deploy CLI
+# appends google-cloud-aiplatform to the staged requirements, whose
+# google-genai<3 cap cannot resolve against the Gemini 4 floor below.
+REQUIREMENTS = """google-adk[toolbox]>=2.16,<3
+google-genai>=3.3.0
+google-cloud-agentplatform[adk,agent_engines]>=2.2,<3
+toolbox-core>=1.4,<2
 google-cloud-firestore>=2.16
 pydantic>=2.7
 """
 
-ENV = f"""GOOGLE_GENAI_USE_VERTEXAI=1
+# GOOGLE_GENAI_USE_ENTERPRISE is the google-genai 3.x name for the same
+# switch; GOOGLE_GENAI_USE_VERTEXAI is the legacy name, still honored. Both
+# are set (to the same value) so every SDK generation reads one it knows.
+# GOOGLE_CLOUD_LOCATION is the MODEL location (gemini-4-hydrogen is served on
+# global / us / eu only). ADK reads the runtime's own region from
+# GOOGLE_CLOUD_AGENT_ENGINE_LOCATION first, so the two stay separate.
+ENV = f"""GOOGLE_GENAI_USE_ENTERPRISE=1
+GOOGLE_GENAI_USE_VERTEXAI=1
 GOOGLE_CLOUD_LOCATION=global
 TOOLBOX_URL={TOOLBOX_URL}
 PROJECT_ID={PROJECT_ID}

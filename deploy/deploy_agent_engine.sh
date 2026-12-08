@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy the race engineer to Agent Engine on Agent Platform (chunk 12).
+# Deploy the race engineer to Agent Runtime on Gemini Platform (chunk 12).
 #
 # WHERE: Cloud Shell (Qwiklabs student account), repo root, venv active
 # WHAT:  bash deploy/deploy_agent_engine.sh
@@ -16,9 +16,9 @@ DISPLAY_NAME="fe-race-engineer"
 echo "== Staging the self-contained engine app =="
 python3 deploy/build_engine_app.py
 
-echo "== Deploying to Agent Engine on Agent Platform =="
+echo "== Deploying to Agent Runtime on Gemini Platform =="
 echo "   The create step is a blocking operation with NO progress output —"
-echo "   typically 5-10 minutes while the runtime builds your requirements."
+echo "   typically 5-10 minutes while the runtime builds your container image."
 echo "   To watch build logs from a second terminal:"
 echo "     gcloud logging read 'resource.type=\"aiplatform.googleapis.com/ReasoningEngine\"' \\"
 echo "         --freshness=15m --order=asc --format='value(textPayload)' --project=$PROJECT_ID"
@@ -34,7 +34,11 @@ fi
 # (no code change) succeeded. Two traps make this one different from the
 # 6x10s IAM loops:
 #   1. `adk deploy` SWALLOWS the API error and still exits 0 — so success is
-#      gated on parsing a reasoningEngines name, never on $?. (That swallow
+#      gated on the CLI's own success line, never on $?. ADK 2.x creates the
+#      instance FIRST, then builds into it, and on a failed build prints
+#      "Failed to deploy" and deletes the instance — so a bare
+#      reasoningEngines name in the log no longer proves anything; only
+#      "Deployed to Agent Platform: <name>" does. (That swallow
 #      is why a failed create used to fall through to the misleading
 #      "Could not parse the resource name" copy-it-yourself message.)
 #   2. The create is EXPENSIVE (5-10 min on success) — so this retries few
@@ -54,10 +58,11 @@ for attempt in $(seq 1 "$ENGINE_DEPLOY_ATTEMPTS"); do
         ${EXISTING_ID:+--agent_engine_id="$EXISTING_ID"} \
         build/engine_app 2>&1 | tee /tmp/engine_deploy.log
 
-    RESOURCE=$(grep -oE 'projects/[^ ]+/reasoningEngines/[0-9]+' /tmp/engine_deploy.log | tail -1 || true)
-    [[ -n "$RESOURCE" ]] && break   # got a resource name => the create stuck
+    RESOURCE=$(grep -E 'Deployed to Agent Platform:' /tmp/engine_deploy.log \
+        | grep -oE 'projects/[^ ]+/reasoningEngines/[0-9]+' | tail -1 || true)
+    [[ -n "$RESOURCE" ]] && break   # the success line => the deploy stuck
 
-    # No resource name => the create failed. Retry only if it looks transient.
+    # No success line => the deploy failed. Retry only if it looks transient.
     if grep -qiE "'code': ?(13|14|4)|INTERNAL|UNAVAILABLE|DEADLINE_EXCEEDED|try again|temporar|backend error|503|500" /tmp/engine_deploy.log; then
         if [[ "$attempt" -lt "$ENGINE_DEPLOY_ATTEMPTS" ]]; then
             echo "    ...engine create returned a transient error (no resource name) — retry ${attempt}/${ENGINE_DEPLOY_ATTEMPTS} in ${ENGINE_DEPLOY_DELAY}s" >&2
@@ -78,7 +83,7 @@ if [[ -n "$RESOURCE" ]]; then
     echo "== Saved resource name to deploy/.engine_resource =="
     echo "$RESOURCE"
 
-    echo "== Granting the Agent Engine service agent Firestore access =="
+    echo "== Granting the Agent Runtime service agent Firestore access =="
     # The service agent is created by the first deploy; the multi-minute
     # engine create has so far been an accidental propagation wait, but
     # that's the same optimism Findings #8/#12/#13 punished — retry like

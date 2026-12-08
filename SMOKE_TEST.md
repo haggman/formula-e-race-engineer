@@ -110,7 +110,7 @@ RUN_SOLUTION=1 FRESH=1 SPEED=2 bash demo.sh    # open Web Preview on port 8080
 
 **PASS:** the tower + radio log come alive and the engineer makes calls.
 
-> Note: the pit wall runs the *deployed* agent (Agent Engine). If you change
+> Note: the pit wall runs the *deployed* agent (Agent Runtime). If you change
 > a prompt or tool, redeploy with `deploy/deploy_agent_engine.sh` before
 > testing here — the local `agent_chat` / `adk web` paths only need a
 > restart.

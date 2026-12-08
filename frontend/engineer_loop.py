@@ -11,7 +11,7 @@ tool/time budget, and drop-don't-crash on failures.
 
 Chunk 13: the loop no longer owns an ADK runner. It calls
 agent_client.fire()/ask() and doesn't know whether the agent runs in-process
-(AGENT_MODE=local) or on the deployed Agent Engine (AGENT_MODE=engine). The
+(AGENT_MODE=local) or on the deployed Agent Runtime (AGENT_MODE=engine). The
 budget mechanism differs by mode — RunConfig ceiling locally, wall-clock
 timeout remotely — but the loop's drop-on-failure handling covers both.
 

@@ -40,7 +40,7 @@ def agent_module(sub: str = ""):
     """
     name = AGENT_PACKAGE + (f".{sub}" if sub else "")
     try:
-        return importlib.import_module(name)
+        module = importlib.import_module(name)
     except ImportError as e:
         raise ImportError(
             f"AGENT_PACKAGE={AGENT_PACKAGE!r}: could not import {name!r}. "
@@ -48,3 +48,36 @@ def agent_module(sub: str = ""):
             "'starter.race_engineer' (the student build). Did you run "
             "'pip install -e .' after changing packages?"
         ) from e
+    if sub == "agent":
+        apply_default_thinking(getattr(module, "root_agent", None))
+    return module
+
+
+def apply_default_thinking(agent) -> None:
+    """Give an agent that hasn't chosen a thinking level the chassis default.
+
+    gemini-4-hydrogen thinks at HIGH unless told otherwise — right for hard
+    reasoning, too slow for a radio call that has to land inside the trigger
+    loop's window. An agent built with `adk create` sets no thinking level,
+    so the frontend and the dev scripts (everything that loads the agent
+    through this seam) apply FE_THINKING_LEVEL — default "low". An agent that
+    sets its own `thinking_config`, or a planner, is left exactly as written.
+    FE_THINKING_LEVEL=default switches this off. `adk web` does not load the
+    agent through this seam, so there the model's own default applies.
+    """
+    level = os.environ.get("FE_THINKING_LEVEL", "low").strip().upper()
+    if agent is None or level in ("", "DEFAULT"):
+        return
+    if getattr(agent, "planner", None) is not None:
+        return
+    try:
+        from google.genai import types
+    except ImportError:          # slim containers without the Gemini SDK
+        return
+    thinking = types.ThinkingConfig(thinking_level=level)
+    config = getattr(agent, "generate_content_config", None)
+    if config is None:
+        agent.generate_content_config = types.GenerateContentConfig(
+            thinking_config=thinking)
+    elif config.thinking_config is None:
+        config.thinking_config = thinking

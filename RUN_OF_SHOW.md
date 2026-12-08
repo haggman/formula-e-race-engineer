@@ -307,19 +307,23 @@ thing you "rerun to fix."
 | "…IAM can't see SA yet — retry N/6" during setup | new-SA propagation on a fresh project | normal; the loops absorb it (steps 3/5/6) |
 | Q&A references the PREVIOUS race / feels haunted | stale persistent session | RESTART on the SIM bar — rotation is automatic; bounce env-var only as belt-and-braces |
 | Q&A "Radio failure" while agent_chat works perfectly | poisoned Q&A session (failed ask checkpointed mid-stream) | same: RESTART rotates the session |
-| Calls slow, retries in the log, occasional drops | quota pressure (shared regional Gemini pool) | confirm one engineer per project (no demo.sh next to a live fe-frontend); drop sim speed; escape ladder below |
+| Calls slow, retries in the log, occasional drops | quota pressure (shared Gemini capacity pool) | confirm one engineer per project (no demo.sh next to a live fe-frontend); drop sim speed; escape ladder below |
 | DEPLOYED wall: SIM bar shows `sim: {"detail":"SIM_URL not configured"}` | frontend deployed while sim-URL discovery transiently failed — empty SIM_URL baked into the service env (Finding #11 addendum) | no rebuild needed: `gcloud run services update fe-frontend --region=$REGION --update-env-vars=SIM_URL=$(gcloud run services describe fe-simulator --region=$REGION --format='value(status.url)')` — deploy script now retries + hard-fails instead |
 | A setup/deploy script dies with NO output | a bare `VAR=$(gcloud …)` failed under `set -e` | triage: `echo $?` first, then rerun as `bash -x script 2>&1 \| tail -20` — the last line names the killer; all known instances are patched (Finding #11), rerun is safe (idempotent) |
 | Need frontend logs | — | follow: `gcloud beta run services logs tail fe-frontend --region=$REGION`; search: `gcloud logging read 'resource.labels.service_name="fe-frontend" textPayload:"rotated"' --freshness=30m` (plain `logs read --limit` scrolls past what you want) |
 
 **Model escape ladder (quota emergencies only — the default stays):**
-default `gemini-3.5-flash` on the `global` endpoint. Rung 1:
-`FE_MODEL=gemini-3.1-flash-lite` — fast (~1.2s calls) and timing-accurate,
-but the 2026-06-06 graded promotion test **FAILED** it on persona
+default `gemini-4-hydrogen` on the `global` endpoint. Rung 1:
+`FE_MODEL=gemini-3.8-flash` — a different capacity pool on the same
+endpoint. Rung 2: `GOOGLE_CLOUD_LOCATION=us`, the US multi-region endpoint
+(both models are served on global / us / eu only, so there is no
+single-region endpoint to fall back to). Neither rung has been through the
+graded promotion test on this lab — break-glass only: a slightly different
+engineer beats a silent one. Flash-Lite-class models are not a rung: the
+2026-06-06 graded test **FAILED** `gemini-3.1-flash-lite` on persona
 discipline (literal "Focus on…" filler inside a must-say) and grounding
 (self-contradictory positions, ungrounded rival claims, invented "power
-settings"). Break-glass only: a chattier, sloppier engineer beats a silent
-one. Rung 2: regional endpoint fallback per the model config comments.
+settings").
 
 **DEPLOYED pit wall up but everything errors (the 503 protocol),**
 cheapest discriminator first:

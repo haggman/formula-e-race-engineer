@@ -4,7 +4,7 @@
 # WHAT:  bash setup/7_deploy_cloud.sh
 #
 # Deploys:
-#   1. The agent to Vertex AI Agent Engine (Agent Runtime). The create step
+#   1. The agent to Agent Runtime on Gemini Platform. The create step
 #      is a BLOCKING operation with no progress output — typically 5-10
 #      minutes of silence. The deploy script prints a gcloud logging
 #      one-liner for watching build logs from a second terminal.
@@ -29,7 +29,7 @@ if [[ -z "$TOOLBOX_URL" ]]; then
     exit 1
 fi
 
-banner "Optional 1/2 — Agent to Agent Engine (silent 5-10 min create)"
+banner "Optional 1/2 — Agent to Agent Runtime (silent 5-10 min create)"
 bash deploy/deploy_agent_engine.sh
 
 banner "Optional 2/2 — Pit-wall frontend to Cloud Run"

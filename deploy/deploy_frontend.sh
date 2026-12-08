@@ -118,7 +118,7 @@ fi
 
 # --- IAM grants ---
 # datastore.user  — Firestore reads (state poller + engineer loop)
-# aiplatform.user — invoke the Agent Engine
+# aiplatform.user — invoke the Agent Runtime
 # speech.client   — Speech-to-Text V2 recognize (push-to-talk); unlike TTS,
 #                   STT recognizers are IAM resources, so the SA needs this.
 #                   (Worked in Cloud Shell only via the student account's

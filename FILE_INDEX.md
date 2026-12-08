@@ -26,7 +26,7 @@ just the files you touch — you don't need this map.)
 | `setup/` | The numbered, student-facing setup ladder (run these). |
 | `setup/all.sh` | One-command data-plane setup: runs steps 1–6, then verifies. |
 | `setup/1_enable_apis.sh` … `6_deploy_simulator.sh` | The six setup steps, each wrapping a `deploy/` script. |
-| `setup/7_deploy_cloud.sh` | Optional instructor extras: Agent Engine + public Cloud Run pit wall. |
+| `setup/7_deploy_cloud.sh` | Optional instructor extras: Agent Runtime + public Cloud Run pit wall. |
 | `setup/verify.sh` | Green-light check over the deployed data plane (expects 14/14 tools). |
 | `setup/verify_checks.py` | The actual verification logic invoked by `verify.sh`. |
 | `setup/_lib.sh` | Shared helpers for the setup scripts (source, don't execute). |
@@ -36,9 +36,9 @@ just the files you touch — you don't need this map.)
 | `deploy/deploy_toolbox.sh` | Deploys the MCP Toolbox to Cloud Run (`fe-toolbox`). |
 | `deploy/setup_firestore.sh` | Provisions Firestore and its indexes. |
 | `deploy/deploy_state_writer.sh` | Deploys the State Writer service. |
-| `deploy/deploy_agent_engine.sh` | Deploys the agent to Vertex AI Agent Engine. |
+| `deploy/deploy_agent_engine.sh` | Deploys the agent to Agent Runtime. |
 | `deploy/deploy_frontend.sh` | Deploys the pit-wall frontend to Cloud Run. |
-| `deploy/build_engine_app.py` | Stages the agent app (vendoring `shared/`) for Agent Engine deploy. |
+| `deploy/build_engine_app.py` | Stages the agent app (vendoring `shared/`) for Agent Runtime deploy. |
 
 ## The agent (what students build)
 
@@ -116,7 +116,7 @@ just the files you touch — you don't need this map.)
 | `scripts/local_test.py` | Local trigger harness — the agent decides when to speak (what the frontend reimplements). |
 | `scripts/stage_probe.py` | Tier A/B rehearsal probe — batch-runs the scripted demo questions and grades the checkpoints. |
 | `scripts/test_frame_tools.py` | Validates the agent's frame tools against live Firestore (Tier D). |
-| `scripts/engine_smoke.py` | Smoke test for the deployed Agent Engine instance. |
+| `scripts/engine_smoke.py` | Smoke test for the deployed Agent Runtime instance. |
 | `scripts/toolbox_test.py` | Validates every Toolbox tool against a running Toolbox server. |
 | `scripts/reset_race_state.py` | Wipes Firestore RaceState + events for a clean replay session. |
 | `scripts/seed_test_state.py` | Seeds Firestore with a known test frame (no simulator needed). |

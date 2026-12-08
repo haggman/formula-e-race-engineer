@@ -7,7 +7,7 @@ PROJECT_ID="${PROJECT_ID:-$(gcloud config get-value project 2>/dev/null)}"
 echo "Enabling APIs on project: ${PROJECT_ID}"
 
 # --- Core stack (strict: any failure here IS fatal — nothing works without
-# these). The second line is the Agent Engine documented set (Vertex AI,
+# these). The second line is the Agent Runtime documented set (Gemini Platform,
 # Storage, Logging, Monitoring, Trace, Telemetry, Resource Manager) plus
 # Compute, which the console expects on.
 gcloud services enable \
@@ -29,8 +29,8 @@ gcloud services enable \
     compute.googleapis.com \
     --project "${PROJECT_ID}"
 
-# --- Agent Engine console extras (tolerant: enabled one-by-one, WARN on
-# failure). The 2026 Agent Engine console's "Enable required APIs" dialog
+# --- Agent Runtime console extras (tolerant: enabled one-by-one, WARN on
+# failure). The 2026 Agent Runtime console's "Enable required APIs" dialog
 # wants all of these before it will show deployed engines. Several are
 # brand-new surfaces whose service IDs may shift (iamconnectors is a
 # best-guess — the console name "IAM Connectors API" has no documented ID
@@ -55,7 +55,7 @@ CONSOLE_EXTRAS=(
     securitycenter.googleapis.com     # Security Command Center API
 )
 echo ""
-echo "Enabling Agent Engine console extras (failures here are WARNs, not fatal):"
+echo "Enabling Agent Runtime console extras (failures here are WARNs, not fatal):"
 for api in "${CONSOLE_EXTRAS[@]}"; do
     if gcloud services enable "$api" --project "${PROJECT_ID}" --quiet >/dev/null 2>&1; then
         echo "    enabled  $api"

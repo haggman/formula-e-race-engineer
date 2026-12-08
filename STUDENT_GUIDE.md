@@ -165,14 +165,24 @@ Highlight the worked example and ask "explain how this tool reads the
 race frame"; ask it to draft a docstring; ask why a type hint matters to
 ADK.
 
-One warning: Code Assist may suggest **ADK 2.0** APIs (GA since May 2026
-— graph Workflow Runtime, new callback model). This lab is pinned to
-**ADK 1.x**. If a suggestion or a doc page mentions *Workflow Runtime*,
-*graphs*, or a *Task API*, you're reading 2.0 — back out. The worked
-example in `starter/race_engineer/tools/frame_tools.py` is ground truth
-for the patterns this repo uses.
+One note on versions: this lab runs on **ADK 2.x**. Your agent is a single
+`Agent` with tools, which ADK 2.x runs the same way 1.x did, so nothing
+you build today needs the new graph *Workflow* features. If Code Assist
+or a doc page steers you toward workflow graphs or nodes, that is real
+ADK 2.x, and more machinery than a radio call needs. If it suggests
+overriding `_run_async_impl` or appending to `session.events`, that is an
+ADK 1.x habit that 2.x no longer honors — back out. The worked example in
+`starter/race_engineer/tools/frame_tools.py` is ground truth for the
+patterns this repo uses.
 
-## Learn ADK fast (curated, 1.x-safe)
+One note on the model: `gemini-4-hydrogen` thinks at its **high** level
+unless told otherwise. That suits hard reasoning and is too slow for a
+radio call, so the pit wall and the test scripts run your agent at **low**
+(the `FE_THINKING_LEVEL` knob) whenever your `agent.py` hasn't chosen a
+level itself. `adk web` doesn't apply that default, so expect slower,
+wordier turns there.
+
+## Learn ADK fast (curated)
 
 - Python quickstart (LlmAgent, runners):
   https://google.github.io/adk-docs/get-started/python/
@@ -181,8 +191,8 @@ for the patterns this repo uses.
   https://google.github.io/adk-docs/tools-custom/function-tools/
 - Custom tools overview: https://google.github.io/adk-docs/tools-custom/
 - API reference: https://google.github.io/adk-docs/api-reference/python/
-  — it now defaults to 2.0.0; trust the repo's worked example when they
-  disagree.
+  — it tracks the current 2.x release, which is what this repo runs; trust
+  the repo's worked example when they disagree.
 - MCP Toolbox: https://mcp-toolbox.dev/documentation/introduction/ — our
   server runs v1.3.0 and the current docs describe the newer v2 config
   format, so when you touch `toolbox/tools.yaml`, copy the shape of the
@@ -215,7 +225,7 @@ the plumbing that's already waiting for it.
 > **WHERE:** Cloud Shell, repo root (`formula-e-race-engineer`), activated (`source activate.sh`)
 > **WHAT:**
 > ```bash
-> adk create starter/race_engineer --model gemini-3.5-flash \
+> adk create starter/race_engineer --model gemini-4-hydrogen \
 >     --project "$PROJECT_ID" --region global
 > # ADK will ask: "Non-empty folder already exist ... Override existing
 > # content? [y/N]" — say y. The folder isn't empty because your given

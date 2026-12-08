@@ -48,7 +48,7 @@ echo ""
 echo "=== Agent tooling (installed in a later chunk if missing) ==="
 command -v adk >/dev/null && pass "adk CLI: $(adk --version 2>&1 | head -1)" || note "adk CLI not installed yet"
 pip show google-adk >/dev/null 2>&1 && pass "google-adk python package" || note "google-adk not installed yet"
-pip show google-cloud-aiplatform >/dev/null 2>&1 && pass "google-cloud-aiplatform python package" || note "google-cloud-aiplatform not installed yet"
+pip show google-cloud-agentplatform >/dev/null 2>&1 && pass "google-cloud-agentplatform python package" || note "google-cloud-agentplatform not installed yet"
 
 echo ""
 echo "=== Simulator (deployed in a later chunk) ==="
